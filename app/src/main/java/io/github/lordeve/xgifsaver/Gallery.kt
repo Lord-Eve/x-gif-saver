@@ -1,0 +1,56 @@
+package io.github.lordeve.xgifsaver
+
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.net.Uri
+import android.provider.MediaStore
+import java.io.IOException
+import java.io.OutputStream
+
+/** 往系统相册里存文件，都放在 Pictures/X动图。 */
+object Gallery {
+    const val GIF = "image/gif"
+    const val MP4 = "video/mp4"
+    private const val FOLDER = "Pictures/X动图/"
+
+    /** 同名的旧文件会被替换，重复保存同一条帖子不会攒出一堆副本。 */
+    fun save(context: Context, name: String, mime: String, write: (OutputStream) -> Unit): Uri {
+        val resolver = context.contentResolver
+        val collection = if (mime == MP4) {
+            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        } else {
+            MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        }
+        val old = find(context, collection, name)
+        val uri = resolver.insert(collection, ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, if (old.isEmpty()) name else "tmp_${System.nanoTime()}_$name")
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }) ?: throw IOException("相册不可用")
+        try {
+            (resolver.openOutputStream(uri) ?: throw IOException("相册不可写")).use(write)
+            // 新文件写好了才删旧的，中途失败不会两头落空。
+            old.forEach { resolver.delete(it, null, null) }
+            resolver.update(uri, ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }, null, null)
+            return uri
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
+    }
+
+    /** 没有申请读取权限，所以只查得到本应用自己存的文件。 */
+    private fun find(context: Context, collection: Uri, name: String): List<Uri> {
+        val where = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
+        val found = ArrayList<Uri>()
+        context.contentResolver.query(
+            collection, arrayOf(MediaStore.MediaColumns._ID), where, arrayOf(name, FOLDER), null,
+        )?.use { while (it.moveToNext()) found += ContentUris.withAppendedId(collection, it.getLong(0)) }
+        return found
+    }
+}

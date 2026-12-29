@@ -1,0 +1,72 @@
+{
+ "code": 200,
+ "tweet": {
+  "id": "2134108483931066771",
+  "author": {
+   "screen_name": "someone"
+  },
+  "quote": {
+   "media": {
+    "videos": [
+     {
+      "id": "2133655911403069440",
+      "url": "https://video.twimg.com/amplify_video/2133655911403069440/vid/avc1/1024x576/_-0C28aG1yQ2UgAG.mp4?tag=29",
+      "thumbnail_url": "https://pbs.twimg.com/amplify_video_thumb/2133655911403069440/img/KIZl8Sxke-JPW0-6.jpg",
+      "duration": 14.301,
+      "width": 1024,
+      "height": 576,
+      "format": "video/mp4",
+      "type": "video",
+      "formats": [
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/pl/8uou9viH9zZNr_RM.m3u8?tag=29&v=cfc",
+        "container": "m3u8"
+       },
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/vid/avc1/480x270/AT_6nA6yZVQhapGB.mp4?tag=29",
+        "bitrate": 256000,
+        "container": "mp4",
+        "codec": "h264"
+       },
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/vid/avc1/640x360/IrABvYf8gVAbG06F.mp4?tag=29",
+        "bitrate": 832000,
+        "container": "mp4",
+        "codec": "h264"
+       },
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/vid/avc1/1024x576/_-0C28aG1yQ2UgAG.mp4?tag=29",
+        "bitrate": 2176000,
+        "container": "mp4",
+        "codec": "h264"
+       }
+      ],
+      "publisher": null,
+      "variants": [
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/pl/8uou9viH9zZNr_RM.m3u8?tag=29&v=cfc",
+        "bitrate": 0,
+        "content_type": "application/x-mpegURL"
+       },
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/vid/avc1/480x270/AT_6nA6yZVQhapGB.mp4?tag=29",
+        "bitrate": 256000,
+        "content_type": "video/mp4"
+       },
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/vid/avc1/640x360/IrABvYf8gVAbG06F.mp4?tag=29",
+        "bitrate": 832000,
+        "content_type": "video/mp4"
+       },
+       {
+        "url": "https://video.twimg.com/amplify_video/2133655911403069440/vid/avc1/1024x576/_-0C28aG1yQ2UgAG.mp4?tag=29",
+        "bitrate": 2176000,
+        "content_type": "video/mp4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

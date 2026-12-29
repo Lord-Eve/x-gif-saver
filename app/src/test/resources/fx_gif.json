@@ -1,0 +1,39 @@
+{
+ "code": 200,
+ "tweet": {
+  "id": "2133037459391004932",
+  "author": {
+   "screen_name": "someone"
+  },
+  "media": {
+   "videos": [
+    {
+     "id": "2132470087278022656",
+     "url": "https://video.twimg.com/tweet_video/HZgOPv5aUAAS6fw.mp4",
+     "thumbnail_url": "https://pbs.twimg.com/tweet_video_thumb/HZgOPv5aUAAS6fw.jpg",
+     "duration": 0,
+     "width": 320,
+     "height": 254,
+     "format": "video/mp4",
+     "type": "gif",
+     "formats": [
+      {
+       "url": "https://video.twimg.com/tweet_video/HZgOPv5aUAAS6fw.mp4",
+       "bitrate": 0,
+       "container": "mp4",
+       "codec": "h264"
+      }
+     ],
+     "publisher": null,
+     "variants": [
+      {
+       "url": "https://video.twimg.com/tweet_video/HZgOPv5aUAAS6fw.mp4",
+       "bitrate": 0,
+       "content_type": "video/mp4"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

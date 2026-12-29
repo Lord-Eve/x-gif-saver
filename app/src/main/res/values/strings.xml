@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">X 动图</string>
+    <string name="share_label">存 GIF / MP4</string>
+    <string name="link_hint">X 帖子链接</string>
+    <string name="paste">粘贴并开始</string>
+    <string name="size_small">小 · 1 MB 内</string>
+    <string name="size_medium">中 · 3 MB 内</string>
+    <string name="size_large">大 · 8 MB 内</string>
+    <string name="intro">在 X 里对帖子点“分享”，选“存 GIF / MP4”，就会自动转好并存进相册。\n也可以复制帖子链接，回到这里点“粘贴并开始”。</string>
+    <string name="looking_up">正在找帖子里的动图…</string>
+    <string name="nothing_found">这条帖子里没有动图或视频。</string>
+    <string name="found">@%1$s · 共 %2$d 个</string>
+    <string name="downloading">正在下载…</string>
+    <string name="converting">正在转成 GIF…</string>
+    <string name="gif_saved">已存进相册 · %1$d×%2$d · %3$s</string>
+    <string name="gif_saved_big">已存进相册 · %1$d×%2$d · %3$s\n内容太长，压不到选定的大小。</string>
+    <string name="short_video">这是一段 %1$d 秒的视频。</string>
+    <string name="long_video">这是一段 %1$d 秒的视频，转 GIF 只取前 %2$d 秒。</string>
+    <string name="send_qq">发到 QQ</string>
+    <string name="send_other">其他应用</string>
+    <string name="make_gif">转成 GIF</string>
+    <string name="save_mp4">保存 MP4</string>
+    <string name="mp4_saving">正在保存 MP4…</string>
+    <string name="mp4_progress">正在保存 MP4 %1$d%%</string>
+    <string name="mp4_share">MP4 已保存，点此发送</string>
+    <string name="saved_toast">GIF 已存进相册</string>
+    <string name="mp4_saved_toast">MP4 已存进相册</string>
+    <string name="no_qq">没找到 QQ，换别的应用发送</string>
+    <string name="preview">预览</string>
+</resources>

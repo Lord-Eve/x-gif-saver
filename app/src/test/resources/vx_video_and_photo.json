@@ -1,0 +1,30 @@
+{
+ "tweetID": "2136964872617284088",
+ "user_screen_name": "someone",
+ "qrt": null,
+ "media_extended": [
+  {
+   "altText": null,
+   "duration_millis": 20273,
+   "id_str": "2136964820016541696",
+   "size": {
+    "height": 1920,
+    "width": 1080
+   },
+   "thumbnail_url": "https://pbs.twimg.com/amplify_video_thumb/2136964820016541696/img/dvRr7FTF4SdAShH6.jpg",
+   "type": "video",
+   "url": "https://video.twimg.com/amplify_video/2136964820016541696/vid/avc1/1080x1920/d73ZVDqFGBtWjWdF.mp4"
+  },
+  {
+   "altText": null,
+   "id_str": "2136964820003876864",
+   "size": {
+    "height": 1536,
+    "width": 2048
+   },
+   "thumbnail_url": "https://pbs.twimg.com/media/HagGLoHWcAAQHpp.jpg",
+   "type": "image",
+   "url": "https://pbs.twimg.com/media/HagGLoHWcAAQHpp.jpg"
+  }
+ ]
+}

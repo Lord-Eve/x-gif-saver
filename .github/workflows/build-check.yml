@@ -1,0 +1,36 @@
+name: Build check
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify changelog entry for project version
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          test -n "$version"
+          grep -qF "## [$version]" CHANGELOG.md || { echo "CHANGELOG.md 没有 $version 的段落"; exit 1; }
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Test and build
+        run: ./gradlew --console=plain testReleaseUnitTest lintRelease assembleRelease

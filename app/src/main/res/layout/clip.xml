@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:background="@drawable/card"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <ImageView
+        android:id="@+id/preview"
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:contentDescription="@string/preview"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="13sp" />
+
+    <ProgressBar
+        android:id="@+id/bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:max="1000"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/send_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/send_qq"
+            style="@style/Action.Main"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/send_qq" />
+
+        <Button
+            android:id="@+id/send_other"
+            style="@style/Action"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/send_other" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/make_gif"
+        style="@style/Action.Main"
+        android:layout_marginTop="10dp"
+        android:text="@string/make_gif"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/save_mp4"
+        style="@style/Action"
+        android:layout_marginTop="8dp"
+        android:text="@string/save_mp4" />
+</LinearLayout>

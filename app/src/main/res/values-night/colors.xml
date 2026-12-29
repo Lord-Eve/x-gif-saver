@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="light">false</bool>
+    <color name="accent">#5CC8C1</color>
+    <color name="on_accent">#062B29</color>
+    <color name="card">#1E2424</color>
+    <color name="card_deep">#2D3636</color>
+</resources>
