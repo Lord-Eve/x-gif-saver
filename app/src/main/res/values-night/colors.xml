@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <bool name="light">false</bool>
-    <color name="accent">#5CC8C1</color>
-    <color name="on_accent">#062B29</color>
-    <color name="card">#1E2424</color>
-    <color name="card_deep">#2D3636</color>
+    <color name="desk">#4A3608</color>
+    <color name="desk_ink">#FFE9A3</color>
+    <color name="paper">#1E1810</color>
+    <color name="paper_ink">#FBF1DC</color>
+    <color name="tab">#352B1D</color>
+    <color name="picked">#FFD43A</color>
+    <color name="picked_ink">#221A12</color>
+    <color name="dark_button">#FFD43A</color>
+    <color name="dark_button_ink">#221A12</color>
+    <color name="hot">#FF5A36</color>
+    <color name="hot_ink">#FFFFFF</color>
+    <color name="sticker">#FFF6E2</color>
+    <color name="track">#6B500F</color>
+    <color name="shadow">#000000</color>
 </resources>

@@ -4,9 +4,12 @@
 
 ## 概况
 
-- 安卓应用，Kotlin，只用系统自带的界面控件，没有第三方运行时依赖（安装包约 100 KB）。`minSdk 29`。
+- 安卓应用，Kotlin，只用系统自带的界面控件，没有第三方运行时依赖（安装包约 150 KB）。`minSdk 29`。
 - `core/` 是不依赖安卓的纯逻辑（链接解析、接口解析、MP4 修正、GIF 编码），都有单元测试；新的纯逻辑也放这里。
-- `Fetcher` 联网，`ClipDecoder` 用 MediaCodec 解码，`Gallery` 存相册，`Sharing` 发送，`ClipCard` 是每段动图的卡片。
+- `Fetcher` 联网，`ClipDecoder` 用 MediaCodec 解码，`Gallery` 存相册，`Sharing` 发送。
+- 界面只有一个 `MainActivity`：首页和结果页叠在一起切换。`ClipPage.kt` 是结果页（刚转的、以前存的），`RecentWall` 是首页的“最近贴的”，`StickerView` 是歪着的白边贴纸。
+- 小猫和图标由 `tools/draw_art.py` 生成，改图案改脚本，不要手改生成的 xml。
+- 标题字体 `res/font/sticker.ttf` 只含用到的字。改了 `strings.xml` 要重新运行 `tools/make_font.py`，否则新字会变成系统字体。
 
 ## 容易踩的坑
 

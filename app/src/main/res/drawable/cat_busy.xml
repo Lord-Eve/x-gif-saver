@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 由 tools/draw_art.py 生成 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <group android:scaleX="0.900" android:scaleY="0.900" android:translateX="10.00" android:translateY="10.00">
+    <path android:pathData="M38,66C33,30 42,18 56,27L84,47C94,44 106,44 116,47L144,27C158,18 167,30 162,66C173,80 177,97 175,114C171,152 139,172 100,172C61,172 29,152 25,114C23,97 27,80 38,66Z" android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="26" android:strokeLineJoin="round"/>
+    <path android:pathData="M38,66C33,30 42,18 56,27L84,47C94,44 106,44 116,47L144,27C158,18 167,30 162,66C173,80 177,97 175,114C171,152 139,172 100,172C61,172 29,152 25,114C23,97 27,80 38,66Z" android:fillColor="#FF5A36"/>
+    <path android:pathData="M50,58C47,42 49,37 55,41L70,52C62,55 56,59 50,64ZM150,58C153,42 151,37 145,41L130,52C138,55 144,59 150,64Z" android:fillColor="#FFB199"/>
+    <path android:pathData="M60,128a40,26 0 1,0 80,0a40,26 0 1,0 -80,0Z" android:fillColor="#FFF1DC"/>
+    <path android:pathData="M56.5,105a9.5,12.5 0 1,0 19.0,0a9.5,12.5 0 1,0 -19.0,0Z" android:fillColor="#221A12"/>
+    <path android:pathData="M65.4,100a3.6,3.6 0 1,0 7.2,0a3.6,3.6 0 1,0 -7.2,0Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M124.5,105a9.5,12.5 0 1,0 19.0,0a9.5,12.5 0 1,0 -19.0,0Z" android:fillColor="#221A12"/>
+    <path android:pathData="M133.4,100a3.6,3.6 0 1,0 7.2,0a3.6,3.6 0 1,0 -7.2,0Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M94,131a6,7 0 1,0 12,0a6,7 0 1,0 -12,0Z" android:fillColor="#221A12"/>
+    </group>
+</vector>

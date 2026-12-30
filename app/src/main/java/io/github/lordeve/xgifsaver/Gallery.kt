@@ -44,6 +44,20 @@ object Gallery {
         }
     }
 
+    /** 最近存的 GIF，新的在前。 */
+    fun recentGifs(context: Context, count: Int): List<Uri> {
+        val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val found = ArrayList<Uri>()
+        context.contentResolver.query(
+            collection, arrayOf(MediaStore.MediaColumns._ID),
+            "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.MIME_TYPE}=?", arrayOf(FOLDER, GIF),
+            "${MediaStore.MediaColumns._ID} DESC",
+        )?.use {
+            while (found.size < count && it.moveToNext()) found += ContentUris.withAppendedId(collection, it.getLong(0))
+        }
+        return found
+    }
+
     /** 没有申请读取权限，所以只查得到本应用自己存的文件。 */
     private fun find(context: Context, collection: Uri, name: String): List<Uri> {
         val where = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
