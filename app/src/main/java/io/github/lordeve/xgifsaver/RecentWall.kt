@@ -17,45 +17,64 @@ class RecentWall(private val activity: Activity, private val paper: View, privat
     private val columns = listOf<LinearLayout>(paper.findViewById(R.id.wall_left), paper.findViewById(R.id.wall_right))
     private val stickers = ArrayList<StickerView>()
     private val gap = (7 * activity.resources.displayMetrics.density).toInt()
-    private var turn = 0
-    private var playing = true
+    @Volatile private var turn = 0
+    private var visible = false
+    private var started = false
+
+    /** 已经全部贴好的那一批；内容没变就不用重贴。 */
+    @Volatile private var done: List<Uri>? = null
 
     fun load() {
+        visible = true
         val mine = ++turn
         val app = activity.applicationContext
         Work.net.execute {
             val uris = runCatching { Gallery.recentGifs(app, COUNT) }.getOrDefault(emptyList())
-            Work.ui.post { if (mine == turn) show(uris.isNotEmpty()) }
-            if (uris.isEmpty()) return@execute
+            Work.ui.post { if (mine == turn) show(uris) }
+            if (uris == done) return@execute
             for ((i, uri) in uris.withIndex()) {
                 if (mine != turn) return@execute
                 val picture = runCatching { decodeSmall(uri) }.getOrNull() ?: continue
                 Work.ui.post { if (mine == turn && !activity.isDestroyed) stick(uri, picture, i) }
             }
+            Work.ui.post { if (mine == turn) done = uris }
         }
+    }
+
+    /** 相册里可能多了或少了，正显示着就对一遍。 */
+    fun refresh() {
+        if (visible) load()
     }
 
     fun hide() {
         turn++
-        play(false)
+        visible = false
         title.visibility = View.INVISIBLE
         steps.visibility = View.GONE
         wall.visibility = View.GONE
+        updatePlaying()
     }
 
+    /** 界面切到后台或回来时调用。 */
     fun play(on: Boolean) {
-        playing = on
-        stickers.forEach { it.play(on) }
+        started = on
+        updatePlaying()
     }
 
-    private fun show(any: Boolean) {
-        stickers.clear()
-        columns.forEach { it.removeAllViews() }
-        playing = true
+    private fun updatePlaying() = stickers.forEach { it.play(started && visible) }
+
+    private fun show(uris: List<Uri>) {
+        if (uris != done) {
+            done = null
+            stickers.clear()
+            columns.forEach { it.removeAllViews() }
+        }
+        val any = uris.isNotEmpty()
         title.visibility = View.VISIBLE
         title.setText(if (any) R.string.recent else R.string.steps)
         steps.visibility = if (any) View.GONE else View.VISIBLE
         wall.visibility = if (any) View.VISIBLE else View.GONE
+        updatePlaying()
     }
 
     private fun stick(uri: Uri, picture: Drawable, index: Int) {
@@ -64,7 +83,7 @@ class RecentWall(private val activity: Activity, private val paper: View, privat
             contentDescription = activity.getString(R.string.preview)
             setOnClickListener { onClick(uri) }
             show(picture)
-            play(playing)
+            play(started && visible)
             alpha = 0f
             animate().alpha(1f).setDuration(200).start()
         }

@@ -38,12 +38,16 @@ class MainActivity : Activity() {
     private lateinit var pages: FrameLayout
 
     private val wall by lazy { RecentWall(this, paper, ::openSaved) }
+    private val onSaved = { wall.refresh() }
     private val open = ArrayList<Page>()
     private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
     private var request = 0
     private var lastText = ""
     private var backGoesHome = false
     private var backCallback: Any? = null
+    private var post: Post? = null
+    private var savedGif: Uri? = null
+    private var selected = 0
     private var insetTop = 0
     private var insetBottom = 0
 
@@ -71,8 +75,33 @@ class MainActivity : Activity() {
         drawBehindSystemBars()
         paste.setOnClickListener { pasteAndGo() }
         retry.setOnClickListener { load(lastText) }
-        showHome()
-        handle(intent)
+        Gallery.onSaved = onSaved
+        val kept = lastNonConfigurationInstance as Kept?
+        if (kept == null) {
+            showHome()
+            handle(intent)
+        } else {
+            restore(kept)
+        }
+    }
+
+    /** 改了深浅色、字号或显示大小，系统会重建界面；重建前把正在看的内容交给新界面。 */
+    override fun onRetainNonConfigurationInstance(): Any = Kept(
+        lastText, backGoesHome, post, open.filterIsInstance<ClipPage>().map { it.keep() }, selected, savedGif,
+    )
+
+    private fun restore(kept: Kept) {
+        when {
+            kept.saved != null -> openSaved(kept.saved)
+            kept.post != null -> {
+                lastText = kept.text
+                show(kept.post, kept.clips)
+                select(kept.selected)
+            }
+            kept.text.isNotEmpty() -> load(kept.text)
+            else -> showHome()
+        }
+        setBackGoesHome(kept.backGoesHome)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -84,6 +113,7 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         wall.play(true)
+        wall.refresh()
     }
 
     override fun onStop() {
@@ -93,6 +123,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         open.forEach { it.detach() }
+        if (Gallery.onSaved === onSaved) Gallery.onSaved = null
         super.onDestroy()
     }
 
@@ -124,21 +155,25 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun show(post: Post) {
+    private fun show(post: Post, kept: List<ClipPage.Kept> = emptyList()) {
         if (post.clips.isEmpty()) return fail(getString(R.string.nothing_found))
         val many = post.clips.size > 1
         openPages(post.clips.mapIndexed { i, clip ->
-            ClipPage(this, clip, "${post.author}_${post.id}${if (many) "_${i + 1}" else ""}")
+            val name = "${post.author}_${post.id}${if (many) "_${i + 1}" else ""}"
+            ClipPage(this, clip, name, kept.getOrNull(i))
         })
+        this.post = post
     }
 
     private fun openSaved(uri: Uri) {
         setBackGoesHome(true)
         openPages(listOf(SavedPage(this, uri)))
+        savedGif = uri
     }
 
     private fun openPages(list: List<Page>) {
         closePages()
+        wall.hide()
         open += list
         for (page in list) {
             pages.addView(page.view)
@@ -155,6 +190,7 @@ class MainActivity : Activity() {
     }
 
     private fun select(index: Int) {
+        selected = index
         open.forEachIndexed { i, page -> page.view.visibility = if (i == index) View.VISIBLE else View.GONE }
         scroll.scrollTo(0, 0)
     }
@@ -162,6 +198,8 @@ class MainActivity : Activity() {
     private fun closePages() {
         open.forEach { it.detach() }
         open.clear()
+        post = null
+        savedGif = null
         pages.removeAllViews()
         pages.visibility = View.GONE
         home.visibility = View.VISIBLE
@@ -169,6 +207,7 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
+        lastText = ""
         showHeader(R.string.home_title, getString(R.string.home_hint), R.drawable.cat_happy)
         retry.visibility = View.GONE
         paste.setText(R.string.paste)
@@ -251,6 +290,16 @@ class MainActivity : Activity() {
         }
     }
 }
+
+/** 界面重建时要带过去的东西。 */
+private class Kept(
+    val text: String,
+    val backGoesHome: Boolean,
+    val post: Post?,
+    val clips: List<ClipPage.Kept>,
+    val selected: Int,
+    val saved: Uri?,
+)
 
 private fun View.addTopMargin(extra: Int) {
     val params = layoutParams as LinearLayout.LayoutParams

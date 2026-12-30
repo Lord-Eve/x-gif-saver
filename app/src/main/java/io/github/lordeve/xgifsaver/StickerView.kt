@@ -24,8 +24,8 @@ class StickerView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.sticker) }
     private var ratio = 4f / 3
 
-    /** 图片最高占多少像素；0 表示按宽度排，用在首页的两列里。 */
-    var maxImageHeight = 0
+    /** 图片最高占屏幕高度的几成；0 表示按宽度排，用在首页的两列里。 */
+    var screenShare = 0f
 
     /** 歪多少度。 */
     var tilt = -2f
@@ -80,9 +80,10 @@ class StickerView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val edges = paddingLeft + paddingRight
         val room = MeasureSpec.getSize(widthSpec) - edges
         // 首页小贴纸里太长的图裁掉一点，免得一张占满一列。
-        val shape = if (maxImageHeight > 0) ratio else ratio.coerceIn(0.75f, 1.6f)
+        val shape = if (screenShare > 0) ratio else ratio.coerceIn(0.75f, 1.6f)
         var w = room
-        if (maxImageHeight > 0) w = min(room, (maxImageHeight * shape).roundToInt())
+        // 每次排版时现算，横竖屏切换后也对。
+        if (screenShare > 0) w = min(room, (resources.displayMetrics.heightPixels * screenShare * shape).roundToInt())
         val h = (w / shape).roundToInt()
         image.measure(
             MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),

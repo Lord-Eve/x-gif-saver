@@ -48,7 +48,7 @@ abstract class Page(protected val activity: Activity) {
 
     init {
         // 给下面的按钮留够地方，长图也不会把它们挤出屏幕。
-        sticker.maxImageHeight = (activity.resources.displayMetrics.heightPixels * 0.36).toInt()
+        sticker.screenShare = 0.36f
     }
 
     abstract fun start()
@@ -75,6 +75,19 @@ abstract class Page(protected val activity: Activity) {
         }
     }
 
+    /** 从相册里读出动图贴上去。 */
+    protected fun stick(uri: Uri) {
+        Work.net.execute {
+            val picture = runCatching {
+                ImageDecoder.decodeDrawable(ImageDecoder.createSource(app.contentResolver, uri))
+            }.getOrNull() ?: return@execute
+            Work.ui.post {
+                sticker.show(picture)
+                sticker.slap()
+            }
+        }
+    }
+
     protected fun sendToQq(uri: Uri) {
         if (Sharing.toQq(activity, uri, Gallery.GIF)) return
         Toast.makeText(app, R.string.no_qq, Toast.LENGTH_SHORT).show()
@@ -89,32 +102,32 @@ class SavedPage(activity: Activity, private val uri: Uri) : Page(activity) {
         cat.peek(R.drawable.cat_happy)
         sizes.visibility = View.GONE
         saveMp4.visibility = View.GONE
-        mainAction.setOnClickListener { sendToQq(uri) }
-        sendOther.setOnClickListener { Sharing.toOthers(activity, uri, Gallery.GIF) }
-        Work.net.execute {
-            val picture = runCatching {
-                ImageDecoder.decodeDrawable(ImageDecoder.createSource(app.contentResolver, uri))
-            }.getOrNull() ?: return@execute
-            Work.ui.post {
-                sticker.show(picture)
-                sticker.slap()
-            }
-        }
+        mainAction.setOnClickListener { sendToQq(Gallery.current(uri)) }
+        sendOther.setOnClickListener { Sharing.toOthers(activity, Gallery.current(uri), Gallery.GIF) }
+        stick(Gallery.current(uri))
     }
 }
 
 /**
  * 帖子里的一段动图或视频。动图自动转 GIF 并存进相册；普通视频等用户选存 MP4 还是转 GIF。
  */
-class ClipPage(private val main: MainActivity, private val clip: Clip, private val name: String) : Page(main) {
+class ClipPage(
+    private val main: MainActivity,
+    private val clip: Clip,
+    private val name: String,
+    private val kept: Kept? = null,
+) : Page(main) {
+    /** 界面重建时带过去的进度；做好的不用再做一遍。 */
+    class Kept(val gif: Uri?, val info: CharSequence, val mp4: Uri?, val gifWanted: Boolean)
+
     private val presets = mapOf(
         R.id.size_small to SizePreset.SMALL,
         R.id.size_medium to SizePreset.MEDIUM,
         R.id.size_large to SizePreset.LARGE,
     )
     private var gifUri: Uri? = null
-    private var mp4Uri: Uri? = null
-    private var gifWanted = clip.isGif
+    private var mp4Uri: Uri? = kept?.mp4
+    private var gifWanted = kept?.gifWanted ?: clip.isGif
 
     @Volatile private var job = 0
     @Volatile private var detached = false
@@ -136,8 +149,20 @@ class ClipPage(private val main: MainActivity, private val clip: Clip, private v
     }
 
     override fun start() {
+        if (mp4Uri != null) saveMp4.setText(R.string.mp4_share)
+        if (kept?.gif != null) {
+            showDone(kept.gif, kept.info)
+            stick(kept.gif)
+            return
+        }
         loadThumbnail()
         if (gifWanted) convert() else offerVideo()
+    }
+
+    /** 没做完的停下来，由新界面接着做，免得同一张做两遍。 */
+    fun keep(): Kept {
+        job++
+        return Kept(gifUri, info.text, mp4Uri, gifWanted)
     }
 
     private fun offerVideo() {
@@ -221,16 +246,20 @@ class ClipPage(private val main: MainActivity, private val clip: Clip, private v
     }
 
     private fun showGif(gif: Gif, uri: Uri, drawable: Drawable?, preset: SizePreset) {
-        gifUri = uri
-        title.setText(R.string.done_title)
-        cat.peek(R.drawable.cat_happy)
-        sendOther.isEnabled = true
         if (drawable != null) {
             sticker.show(drawable)
             sticker.slap()
         }
-        val fits = gif.bytes.size <= preset.maxBytes
-        info.text = app.getString(if (fits) R.string.gif_saved else R.string.gif_saved_big, readableSize(gif.bytes.size))
+        val text = if (gif.bytes.size <= preset.maxBytes) R.string.gif_saved else R.string.gif_saved_big
+        showDone(uri, app.getString(text, readableSize(gif.bytes.size)))
+    }
+
+    private fun showDone(uri: Uri, text: CharSequence) {
+        gifUri = uri
+        title.setText(R.string.done_title)
+        cat.peek(R.drawable.cat_happy)
+        sendOther.isEnabled = true
+        info.text = text
     }
 
     private fun saveOriginal() {
@@ -271,7 +300,8 @@ class ClipPage(private val main: MainActivity, private val clip: Clip, private v
     private fun file(url: String, progress: (Float) -> Unit): File = synchronized(this) {
         val file = File(folder(app), "${clip.id.filter(Char::isDigit)}_${url.hashCode().toUInt()}.mp4")
         if (!file.exists()) {
-            val part = File(file.path + ".part")
+            // 界面重建后，新旧两页可能同时在下同一个文件，各写各的临时文件。
+            val part = File("${file.path}.${System.nanoTime()}.part")
             part.outputStream().use { Fetcher.download(url, it, progress) }
             Mp4Repair.repair(part)
             if (!part.renameTo(file)) throw IOException("rename failed")

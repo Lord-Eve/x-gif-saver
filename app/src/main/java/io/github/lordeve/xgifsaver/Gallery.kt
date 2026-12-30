@@ -7,12 +7,24 @@ import android.net.Uri
 import android.provider.MediaStore
 import java.io.IOException
 import java.io.OutputStream
+import java.util.concurrent.ConcurrentHashMap
 
 /** 往系统相册里存文件，都放在 Pictures/X动图。 */
 object Gallery {
     const val GIF = "image/gif"
     const val MP4 = "video/mp4"
     private const val FOLDER = "Pictures/X动图/"
+
+    /** 刚存好一个文件时在界面线程上调用，首页靠它刷新。 */
+    var onSaved: (() -> Unit)? = null
+
+    private val replaced = ConcurrentHashMap<Uri, Uri>()
+
+    /** 同一条动图重新存过以后，旧地址就失效了；这里换成最新的那个。 */
+    fun current(uri: Uri): Uri {
+        var now = uri
+        while (true) now = replaced[now] ?: return now
+    }
 
     /** 同名的旧文件会被替换，重复保存同一条帖子不会攒出一堆副本。 */
     fun save(context: Context, name: String, mime: String, write: (OutputStream) -> Unit): Uri {
@@ -32,11 +44,15 @@ object Gallery {
         try {
             (resolver.openOutputStream(uri) ?: throw IOException("相册不可写")).use(write)
             // 新文件写好了才删旧的，中途失败不会两头落空。
-            old.forEach { resolver.delete(it, null, null) }
+            old.forEach {
+                replaced[it] = uri
+                resolver.delete(it, null, null)
+            }
             resolver.update(uri, ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                 put(MediaStore.MediaColumns.IS_PENDING, 0)
             }, null, null)
+            Work.ui.post { onSaved?.invoke() }
             return uri
         } catch (e: Exception) {
             resolver.delete(uri, null, null)
