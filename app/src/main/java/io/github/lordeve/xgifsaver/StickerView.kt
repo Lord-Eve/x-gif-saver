@@ -53,8 +53,6 @@ class StickerView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         rotation = tilt
     }
 
-    val hasPicture: Boolean get() = image.drawable != null
-
     fun show(picture: Drawable) {
         image.setImageDrawable(picture)
         ratio = (picture.intrinsicWidth.toFloat() / picture.intrinsicHeight).coerceIn(0.4f, 3f)

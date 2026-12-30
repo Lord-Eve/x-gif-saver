@@ -75,13 +75,14 @@ abstract class Page(protected val activity: Activity) {
         }
     }
 
-    /** 从相册里读出动图贴上去。 */
-    protected fun stick(uri: Uri) {
+    /** 从相册里读出动图贴上去；读好时如果已经有更新的，就不贴了。 */
+    protected fun stick(uri: Uri, wanted: () -> Boolean = { true }) {
         Work.net.execute {
             val picture = runCatching {
                 ImageDecoder.decodeDrawable(ImageDecoder.createSource(app.contentResolver, uri))
             }.getOrNull() ?: return@execute
             Work.ui.post {
+                if (!wanted()) return@post
                 sticker.show(picture)
                 sticker.slap()
             }
@@ -118,7 +119,20 @@ class ClipPage(
     private val kept: Kept? = null,
 ) : Page(main) {
     /** 界面重建时带过去的进度；做好的不用再做一遍。 */
-    class Kept(val gif: Uri?, val info: CharSequence, val mp4: Uri?, val gifWanted: Boolean)
+    class Kept(val gif: Uri?, val info: CharSequence, val mp4: Mp4, val gifWanted: Boolean)
+
+    /** 保存 MP4 的进度，只在界面线程上用。界面重建后新旧两页共用一份，存到一半也能接着显示。 */
+    class Mp4 {
+        var uri: Uri? = null
+        var saving = false
+        var percent = 0
+        var onChange = {}
+
+        fun change(block: Mp4.() -> Unit) {
+            block()
+            onChange()
+        }
+    }
 
     private val presets = mapOf(
         R.id.size_small to SizePreset.SMALL,
@@ -126,7 +140,7 @@ class ClipPage(
         R.id.size_large to SizePreset.LARGE,
     )
     private var gifUri: Uri? = null
-    private var mp4Uri: Uri? = kept?.mp4
+    private val mp4 = kept?.mp4 ?: Mp4()
     private var gifWanted = kept?.gifWanted ?: clip.isGif
 
     @Volatile private var job = 0
@@ -145,14 +159,15 @@ class ClipPage(
             if (uri != null) sendToQq(uri) else convert()
         }
         sendOther.setOnClickListener { gifUri?.let { Sharing.toOthers(activity, it, Gallery.GIF) } }
-        saveMp4.setOnClickListener { mp4Uri?.let { Sharing.toOthers(activity, it, Gallery.MP4) } ?: saveOriginal() }
+        saveMp4.setOnClickListener { mp4.uri?.let { Sharing.toOthers(activity, it, Gallery.MP4) } ?: saveOriginal() }
     }
 
     override fun start() {
-        if (mp4Uri != null) saveMp4.setText(R.string.mp4_share)
+        mp4.onChange = ::showMp4
+        showMp4()
         if (kept?.gif != null) {
             showDone(kept.gif, kept.info)
-            stick(kept.gif)
+            stick(kept.gif) { gifUri == null || gifUri == kept.gif }
             return
         }
         loadThumbnail()
@@ -162,7 +177,7 @@ class ClipPage(
     /** 没做完的停下来，由新界面接着做，免得同一张做两遍。 */
     fun keep(): Kept {
         job++
-        return Kept(gifUri, info.text, mp4Uri, gifWanted)
+        return Kept(gifUri, info.text, mp4, gifWanted)
     }
 
     private fun offerVideo() {
@@ -262,28 +277,41 @@ class ClipPage(
         info.text = text
     }
 
+    private fun showMp4() {
+        saveMp4.isEnabled = !mp4.saving
+        saveMp4.text = when {
+            mp4.uri != null -> app.getString(R.string.mp4_share)
+            mp4.saving && mp4.percent > 0 -> app.getString(R.string.mp4_progress, mp4.percent)
+            mp4.saving -> app.getString(R.string.mp4_saving)
+            else -> app.getString(R.string.save_mp4)
+        }
+    }
+
     private fun saveOriginal() {
-        saveMp4.isEnabled = false
-        saveMp4.setText(R.string.mp4_saving)
+        mp4.change {
+            saving = true
+            percent = 0
+        }
         Work.net.execute {
             var shown = -1
             val result = runCatching {
-                val mp4 = file(clip.bestUrl) {
-                    val percent = (it * 100).toInt()
-                    if (percent != shown) {
-                        shown = percent
-                        Work.ui.post { saveMp4.text = app.getString(R.string.mp4_progress, percent) }
+                val original = file(clip.bestUrl) {
+                    val now = (it * 100).toInt()
+                    if (now != shown) {
+                        shown = now
+                        Work.ui.post { mp4.change { percent = now } }
                     }
                 }
-                Gallery.save(app, "$name.mp4", Gallery.MP4) { out -> mp4.inputStream().use { it.copyTo(out) } }
-                    .also { if (clip.bestUrl != clip.smallUrl) mp4.delete() }
+                Gallery.save(app, "$name.mp4", Gallery.MP4) { out -> original.inputStream().use { it.copyTo(out) } }
+                    .also { if (clip.bestUrl != clip.smallUrl) original.delete() }
             }
             Work.ui.post {
                 val text = result.fold({ app.getString(R.string.mp4_saved_toast) }, Work::describe)
                 Toast.makeText(app, text, if (result.isSuccess) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
-                mp4Uri = result.getOrNull()
-                saveMp4.isEnabled = true
-                saveMp4.setText(if (result.isSuccess) R.string.mp4_share else R.string.save_mp4)
+                mp4.change {
+                    saving = false
+                    uri = result.getOrNull()
+                }
             }
         }
     }

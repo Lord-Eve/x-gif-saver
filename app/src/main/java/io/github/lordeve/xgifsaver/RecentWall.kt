@@ -32,12 +32,18 @@ class RecentWall(private val activity: Activity, private val paper: View, privat
             val uris = runCatching { Gallery.recentGifs(app, COUNT) }.getOrDefault(emptyList())
             Work.ui.post { if (mine == turn) show(uris) }
             if (uris == done) return@execute
+            var complete = true
             for ((i, uri) in uris.withIndex()) {
                 if (mine != turn) return@execute
-                val picture = runCatching { decodeSmall(uri) }.getOrNull() ?: continue
+                val picture = runCatching { decodeSmall(uri) }.getOrNull()
+                if (picture == null) {
+                    complete = false
+                    continue
+                }
                 Work.ui.post { if (mine == turn && !activity.isDestroyed) stick(uri, picture, i) }
             }
-            Work.ui.post { if (mine == turn) done = uris }
+            // 有读不出来的就不记，下次刷新再试。
+            Work.ui.post { if (mine == turn && complete) done = uris }
         }
     }
 

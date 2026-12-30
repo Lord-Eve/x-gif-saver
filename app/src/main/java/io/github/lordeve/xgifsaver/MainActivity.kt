@@ -42,7 +42,8 @@ class MainActivity : Activity() {
     private val open = ArrayList<Page>()
     private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
     private var request = 0
-    private var lastText = ""
+    /** 正在找、没找到或已打开的那条分享文字；在首页时为空。 */
+    private var lastText: String? = null
     private var backGoesHome = false
     private var backCallback: Any? = null
     private var post: Post? = null
@@ -74,7 +75,7 @@ class MainActivity : Activity() {
         pages = findViewById(R.id.pages)
         drawBehindSystemBars()
         paste.setOnClickListener { pasteAndGo() }
-        retry.setOnClickListener { load(lastText) }
+        retry.setOnClickListener { load(lastText.orEmpty()) }
         Gallery.onSaved = onSaved
         val kept = lastNonConfigurationInstance as Kept?
         if (kept == null) {
@@ -98,7 +99,7 @@ class MainActivity : Activity() {
                 show(kept.post, kept.clips)
                 select(kept.selected)
             }
-            kept.text.isNotEmpty() -> load(kept.text)
+            kept.text != null -> load(kept.text)
             else -> showHome()
         }
         setBackGoesHome(kept.backGoesHome)
@@ -207,7 +208,7 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
-        lastText = ""
+        lastText = null
         showHeader(R.string.home_title, getString(R.string.home_hint), R.drawable.cat_happy)
         retry.visibility = View.GONE
         paste.setText(R.string.paste)
@@ -293,7 +294,7 @@ class MainActivity : Activity() {
 
 /** 界面重建时要带过去的东西。 */
 private class Kept(
-    val text: String,
+    val text: String?,
     val backGoesHome: Boolean,
     val post: Post?,
     val clips: List<ClipPage.Kept>,
