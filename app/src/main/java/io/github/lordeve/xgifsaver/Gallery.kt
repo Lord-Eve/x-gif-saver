@@ -58,13 +58,23 @@ object Gallery {
         return found
     }
 
-    /** 没有申请读取权限，所以只查得到本应用自己存的文件。 */
+    /**
+     * 没有申请读取权限，所以只查得到本应用自己存的文件。
+     * 卸载重装后旧文件不再算自己的，又占着原名，系统会给新文件加上“ (1)”，这种也要认出来。
+     */
     private fun find(context: Context, collection: Uri, name: String): List<Uri> {
-        val where = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
+        val stem = name.substringBeforeLast('.')
+        val same = Regex("${Regex.escape(stem)}( \\(\\d+\\))?\\.${name.substringAfterLast('.')}")
         val found = ArrayList<Uri>()
         context.contentResolver.query(
-            collection, arrayOf(MediaStore.MediaColumns._ID), where, arrayOf(name, FOLDER), null,
-        )?.use { while (it.moveToNext()) found += ContentUris.withAppendedId(collection, it.getLong(0)) }
+            collection, arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
+            "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",
+            arrayOf("$stem%", FOLDER), null,
+        )?.use {
+            while (it.moveToNext()) {
+                if (same.matches(it.getString(1))) found += ContentUris.withAppendedId(collection, it.getLong(0))
+            }
+        }
         return found
     }
 }
